@@ -737,10 +737,39 @@
     const btn = document.getElementById('emailBtn');
     btn.textContent = '...';
     btn.disabled = true;
-    // POST to /api/email in production
-    await new Promise(r => setTimeout(r, 800));
-    btn.textContent = 'Sent.';
-    setTimeout(() => { btn.textContent = 'Send'; btn.disabled = false; }, 3000);
+
+    const joke   = document.getElementById('aiJoke').textContent;
+    const rnum   = document.getElementById('r-number').textContent;
+
+    try {
+      const res = await fetch('/api/email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          name:          _pendingName,
+          qty:           _pendingQty,
+          unit:          _pendingUnit,
+          taxPct:        _pendingTaxPct,
+          subtotal:      _pendingSub,
+          taxAmt:        _pendingTaxAmt,
+          total:         _pendingTotal,
+          receiptNumber: rnum,
+          joke,
+          currency:      CONFIG.currency,
+        }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        btn.textContent = 'Sent.';
+        setTimeout(() => { btn.textContent = 'Send'; btn.disabled = false; }, 3000);
+      } else {
+        throw new Error(data.error || 'failed');
+      }
+    } catch (e) {
+      btn.textContent = 'Failed — try again';
+      btn.disabled = false;
+    }
   }
 
   function openAbout() {
