@@ -62,6 +62,14 @@
       text-transform: lowercase;
     }
 
+    /* Counter */
+    .counter {
+      font-size: 10px; letter-spacing: 0.16em;
+      color: var(--ghost); margin-bottom: 2.75rem;
+      text-transform: lowercase; line-height: 2;
+    }
+    .counter-num { color: var(--text3); }
+
     /* Hero */
     h1 {
       font-family: 'Playfair Display', serif;
@@ -394,6 +402,9 @@
   <p class="moto">nothing. now with ai.</p>
 
   <div id="main">
+    <p class="counter" id="counter">
+      <span id="cVisitors" class="counter-num">—</span> witnesses &nbsp;·&nbsp; <span id="cPayers" class="counter-num">—</span> participants
+    </p>
     <h1>Pay for<br><em>absolutely nothing.</em></h1>
     <p class="sub">No product. No service. No promise.<br>Just you, your money, and the void.</p>
 
@@ -622,14 +633,41 @@
     creditEl.textContent = '✦ powered by ai';
   }
 
+  // Counters
+  async function loadCounters() {
+    try {
+      const res = await fetch('/api/counter');
+      const data = await res.json();
+      document.getElementById('cVisitors').textContent = data.visitors.toLocaleString();
+      document.getElementById('cPayers').textContent   = data.payers.toLocaleString();
+    } catch {}
+  }
+
+  async function incrementVisitor() {
+    try { await fetch('/api/counter?type=visitor', { method: 'POST' }); } catch {}
+  }
+
+  async function incrementPayer() {
+    try {
+      await fetch('/api/counter?type=payer', { method: 'POST' });
+      // Refresh counter display
+      await loadCounters();
+    } catch {}
+  }
+
   // Init LemonSqueezy and listen for payment success
   window.addEventListener('load', () => {
+    // Fire visitor counter + load counts
+    incrementVisitor();
+    loadCounters();
+
     if (window.createLemonSqueezy) {
       window.createLemonSqueezy();
       window.LemonSqueezy.Setup({
         eventHandler: (event) => {
           if (event.event === 'Checkout.Success') {
             window.LemonSqueezy.Url.Close();
+            incrementPayer();
             showReceipt();
           }
         }
