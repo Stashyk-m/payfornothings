@@ -10,8 +10,8 @@ export default async function handler(req) {
 
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
 
-  const url  = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url  = process.env.KV_REST_API_URL;
+  const token = process.env.KV_REST_API_TOKEN;
 
   if (!url || !token) {
     return new Response(JSON.stringify({ error: 'Redis not configured' }), { status: 500, headers });
