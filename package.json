@@ -1,0 +1,19 @@
+{
+  "name": "payfornothings",
+  "version": "1.0.0",
+  "description": "Pay for Nothing — nothing. now with ai.",
+  "private": true,
+  "scripts": {
+    "dev": "vercel dev",
+    "build": "vercel build",
+    "deploy": "vercel deploy"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  },
+  "devDependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Stashyk-m/payfornothings"
+  }
+}
